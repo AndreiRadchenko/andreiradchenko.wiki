@@ -15,7 +15,7 @@ GitHub Wiki allows you to create comprehensive documentation that consist of man
 
 ## Links
 
-- [Markdown.pdf](/asset/Dark.pdf)
+- [Markdown.pdf](https://github.com/AndreiRadchenko/andreiradchenko/wiki/asset/Dark.pdf)
 - [Markdown explanation](https://www.youtube.com/watch?v=_PPWWRV6gbA&t=3s) (Youtube)
 - [Awesome GitHub Wikis](https://github.com/MyHoneyBadger/awesome-github-wiki?tab=readme-ov-file#examples) (Examples, Links, StackOverflow)
 - [Using wiki](https://docs.github.com/en/communities/documenting-your-project-with-wikis/adding-or-editing-wiki-pages#about-wiki-filenames) (from docs.github.com)

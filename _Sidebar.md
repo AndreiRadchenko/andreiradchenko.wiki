@@ -1,4 +1,2 @@
 - [Home](Home)
-- [Documentation creation](Documentattion)
-  - [GitHub Wiki](GitHub-Wiki)
-  - [GitHub Issues](GitHub-Issues)
+- [Create documentation](Documentattion)

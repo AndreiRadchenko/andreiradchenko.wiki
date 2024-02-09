@@ -1,1 +1,1 @@
-## [Documentation creation](Documentation)
+## [Create documentation](Documentation)
