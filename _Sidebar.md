@@ -1,2 +1,2 @@
 - [Home](Home)
-- [Create documentation](Documentattion)
+- [Create documentation](Documentation)
