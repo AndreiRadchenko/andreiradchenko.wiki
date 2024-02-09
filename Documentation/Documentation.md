@@ -1,4 +1,4 @@
-# Creating progects documentation
+# Creating projects documentation
 
 - [GitHub Wiki](GitHub-Wiki)
 - [GitHub Issues](GitHub-Issues)
