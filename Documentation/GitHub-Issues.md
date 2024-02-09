@@ -1,4 +1,4 @@
-# GitHub Issues for code documentattion
+# GitHub Issues for code documentation
 
 Ones you have faced with issue in project development it is good idea to document it and its solution in **<mark>issues</mark>** section on github.
 
@@ -18,3 +18,7 @@ git commit -m 'fix: This commit fixes #4'
 4.  Copy commit number that resolve issue into issues comment and it autolinks.
 
 > _this commit resolve issue 35adc78_
+
+## Links
+
+- [Issues workflow explanation](https://www.youtube.com/watch?v=TKJ4RdhyB5Y) (Youtube)
