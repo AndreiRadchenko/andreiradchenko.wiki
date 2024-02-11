@@ -9,7 +9,7 @@ Ones you have faced with issue in project development it is good idea to documen
 git commit -m 'fix: Fix the issue #4'
 ```
 
-3.  If issue has keyword "fixes" and issue ID GitHub will auto-close the issue
+3.  If commit message has keyword "fixes" and issue ID, GitHub will auto-close the issue
 
 ```
 git commit -m 'fix: This commit fixes #4'
