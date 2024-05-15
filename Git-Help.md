@@ -1,17 +1,22 @@
 ## Git commands:
 
-- First commit
+- Create a new repository on the command line:
 
+        echo "# WebMicGain" >> README.md
         git init
-        git add .
-        git commit -am "First commit"
-        // Get the README and .gitignore files
-        git remote add origin git@github.com:your_github_user/myapplication.git
-        // Send the entire application to Github
-        git pull origin master
-        git push origin master
+        git add README.md
+        git commit -m "first commit"
+        git remote add origin git@github.com:AndreiRadchenko/WebMicGain.git
+        git push -u origin master
+
+- Start your own project from cloned repo:
+
+        git clone https://github.com/...somerepo.git // clone to current folder
+        git remote set-url origin <url> // url to your remote repo
 
 ### Remote repository:
+
+<details><summary> Git commands</summary>
 
 - Show `origin` repository:
 
@@ -51,16 +56,19 @@
 
         git push origin --delete branch/to-delete
 
-- Create a new repository on the command line
-
-        echo "# WebMicGain" >> README.md
-        git init
-        git add README.md
-        git commit -m "first commit"
-        git remote add origin git@github.com:AndreiRadchenko/WebMicGain.git
-        git push -u origin master
+</details>
 
 ### Git local folder
+
+<details><summary>Git Commands</summary>
+
+- Add version control to the folder:
+
+        git init
+
+- Remove version control from folder (run this command in folder with git):
+
+        rm -rf .git
 
 - Add files and folders to local git:
 
@@ -132,8 +140,92 @@
         git reset --soft HEAD~2
         git reset --soft b1c2345
 
+</details>
+
 ### Git stash
+
+<details><summary>Git Command</summary>
+
+- Temporally save changes that are not ready to be committed (cleared working tree):
+
+        git stash
+
+- Show all stash list:
+
+        git stash list
+
+- Apply last saved stash to the current branch:
+
+        git stash apply
+
+- Apply particular stash:
+
+        git stash apply stash@{1}
+
+- Apply last saved stash and remove it from stash list:
+
+        git stash pop
+        git stash pop stash@{1}
+
+- Remove particular stash from stash list:
+
+        git stash drop stash@{1}
+
+- Delete all stashes:
+
+        git stash clear
+
+</details>
 
 ### Git cherry-pick
 
+<details><summary>Git Command</summary>
+
+Cherry-pick is used to apply particular changes only from one branch to the other. Unlike merge, apply all changes.
+
+- Create branch for test features:
+
+        git checkout master
+        git pull
+        git checkout -b deploy/15.05.2024-front
+
+- Apply certain commit to current branch:
+
+        git cherry-pick c7fdcf1
+
+- After resolve conflicts (if emerge)
+
+        git add .
+        git cherry-pick --continue
+
+- Push test branch to github and create pull request:
+
+        git push origin deploy/15.05.2024-front
+        git push -u origin deploy/15.05.2024-front
+
+</details>
+
 ### Github authenticate setup
+
+<details><summary>Git Command</summary>
+
+After github access token has been updated, you need to run next command in bash:
+
+- Clear previous credentials:
+
+        git config --global credential.helper ""
+
+- Perform some operation with remote repo:
+
+        git push origin master
+
+- On credential request enter `name` and `pass`:
+
+        name: andreiradchenko
+        pass: api-token
+
+- Run command:
+
+        git config credential.helper store
+
+</details>
