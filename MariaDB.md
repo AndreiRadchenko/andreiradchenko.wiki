@@ -10,9 +10,10 @@
    - [Add createdAt and updatedAt columns](#add-createdat-and-updatedat-columns)
 
 3. [Index and Constraint](#index-and-constraint)
-   - [Index](#index)
-   - [Primary Key](#primary-key)
-   - [Unique Key](#unique-key)
+   - [INDEX](#index)
+   - [PRIMARY KEY](#primary-key)
+   - [UNIQUE KEY](#unique-key)
+   - [FOREIGN KEY](#foreign-key)
 
 4. [Database Relationship Types](#database-relationship-types)
    - [One-to-One 1:1 relationship](#1️⃣-one-to-one-11-relationship)
@@ -64,6 +65,9 @@
     - [WHILE](#оператор-while)
     - [FOR](#оператор-for)
 
+12. [Оптимізація та обслуговування](#оптимізація-та-обслуговування)
+    - [EXPLAIN](#explain)
+
 # Installation
 
 [Installation](https://docs.vultr.com/how-to-install-mariadb-on-ubuntu-24-04)
@@ -76,6 +80,15 @@ Access db from console with password:
 
 ```SQL
 mariadb -u root -p my_password [останнім параметром може бути ім'я бази даних]
+```
+
+```bash
+mysql -u root -panyhow06 quizdb
+```
+Export table to csv file:
+
+```bash
+mysql -uroot -panyhow06 -e "SELECT * from tiers" quizdb | sed 's/\t/","/g;s/^/"/;s/$/"/' > /home/andrii/GoIT/mariadb/tiers_.csv
 ```
 
 # Структура мови
@@ -1549,5 +1562,63 @@ DO
   INSERT INTO t1 VALUES (i);
 END FOR;
 ```
+
+<a href="#top">⬅️ Back to top</a>
+
+# Оптимізація та обслуговування
+
+## EXPLAIN
+
+Давайте оптимізуємо таблицю, я вже показував приклад з великою таблицею і коли ми додали їй індекс, ми побачили приріст продуктивності, давайте ж визначимося коли індекс потрібен.
+
+Для цього є оператор EXPLAIN.
+
+```sql
+EXPLAIN
+SELECT  ROW_NUMBER() OVER (ORDER BY t.idx) AS row_num, t.idx, t.legend, t.boundQuestion, q.label, q.question_type FROM tiers t 
+ JOIN questions q ON t.boundQuestion = q.label
+ WHERE t.boundQuestion = 'd250';
+ ```
+
+ |id|select_type|table|type|possible_keys|key|key_len|ref|rows|Extra|
+|--|-----------|-----|----|-------------|---|-------|---|----|-----|
+|1|SIMPLE|q|const|questions_unique|questions_unique|61|const|1|Using temporary|
+|1|SIMPLE|t|ref|tiers_questions_FK|tiers_questions_FK|61|const|1|Using index condition|
+
+***Type – спосіб вибірки, index:***
+
+    Const – таблиця має лише один відповідний рядок, який проіндексований. Це найшвидший тип з'єднання, тому що таблиця читається лише один раз, і значення рядка може сприйматися при подальших з'єднаннях як константа.
+
+    ref → The ref access type means MariaDB is using an indexed lookup (good performance).
+
+    all – Для знаходження відповідних рядків використовується сканування всієї таблиці. Це найгірший тип з'єднання і зазвичай вказує на відсутність відповідних індексів у таблиці.
+
+***Possible_key*** – можу використовувати індекси.
+
+***Key*** – який індекс використовується.
+
+***key_len*** - Key length in bites. 
+
+***ref: const*** → Since we are filtering by t.boundQuestion = 'd250', it becomes a constant lookup.
+
+***rows: 1*** → Only one row needs to be checked ( very efficient!).
+
+***Extra: Using temporary*** → A temporary table is used, likely due to the ROW_NUMBER() function.
+
+***Extra: Using index condition*** → The condition (t.boundQuestion = 'd250') is evaluated directly using the index, improving performance.
+
+✅ Potential Optimization
+
+The temporary table is created due to ROW_NUMBER(), which might affect performance for large datasets.
+
+### Основні концепції оптимізації
+Як розставляти індекси
+
+Зв'язок. Будь-який зв'язок повинен бути проіндексований. Але не забуваємо, що первинний ключ сам по собі вже індекс. Коли ми пишемо JOIN, це вже зв'язок, він у нас на схемі, тож потрібен індекс. Тобто, за логікою, якщо ми розуміємо, що це зовнішній ключ, то індексуємо.
+
+Ставимо індекси скрізь де є WHERE, але пам'ятаємо, що REGEXP і LIKE не індексуються. Але якщо WHERE = (< >), то індексуємо. Аналогічно GROUP BY та ORDER BY
+А потім кожен наш запит проганяти EXPLAIN і одразу дивимось на possible_keys, якщо індекс використовується, ставимо собі мітку де – те, що використовується.
+
+Ось який індекс не отримав підтвердження, такий сміливо дропаємо.
 
 <a href="#top">⬅️ Back to top</a>
