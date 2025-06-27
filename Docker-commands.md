@@ -14,6 +14,125 @@
 
 [Back to Top](#docker-and-docker-compose-commands-with-examples)
 
+The error:
+
+> ❌ `Failed to start docker.service: Unit docker.service not found.`
+
+means that **Docker is not installed** or **not installed correctly** on your Ubuntu server.
+
+---
+
+## ✅ Step-by-step fix on Ubuntu (20.04, 22.04, etc.)
+
+### 1. 🔄 **Uninstall any broken/partial Docker installation**
+
+```bash
+sudo apt remove docker docker-engine docker.io containerd runc
+```
+
+---
+
+### 2. ✅ **Install Docker using the official method**
+
+```bash
+sudo apt update
+sudo apt install ca-certificates curl gnupg lsb-release
+```
+
+Then add Docker’s official GPG key:
+
+```bash
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+```
+
+Then set up the repository:
+
+```bash
+echo \
+  "deb [arch=$(dpkg --print-architecture) \
+  signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/ubuntu \
+  $(lsb_release -cs) stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+
+---
+
+### 3. 📦 **Install Docker Engine**
+
+```bash
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-compose
+```
+
+---
+
+### 4. 🔥 **Start and enable Docker service**
+
+```bash
+sudo systemctl enable docker
+sudo systemctl start docker
+```
+
+Verify it's running:
+
+```bash
+sudo systemctl status docker
+```
+
+```bash
+docker version
+```
+
+🛠️ Рішення: Вимкнути docker.socket
+Це найбільш імовірна причина, чому docker.sock не зберігається на диску.
+
+1. Зупини і відключи docker.socket
+
+```bash
+sudo systemctl disable --now docker.socket
+```
+
+2. Зупини і перезапусти docker
+
+```bash
+sudo systemctl stop docker
+sudo systemctl start docker
+```
+
+3. Перевір сокет
+
+```bash
+ls -l /var/run/docker.sock
+```
+
+Тепер він повинен з'явитися, і docker ps/docker images працюватимуть.
+
+💡 Що таке docker.socket і чому він заважає?
+Це systemd-механізм, який слухає сокет, і запускає dockerd на вимогу, коли перший запит приходить.
+
+Але коли docker.service вже активний — він конфліктує, особливо на нестандартних дистрибутивах або після ручної установки.
+
+---
+
+### 5. 👤 (Optional) Add your user to `docker` group
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Then log out and log back in (or `newgrp docker`) to apply the group change.
+
+---
+
+## 🧪 Test it works:
+
+```bash
+docker run hello-world
+```
+
 ---
 
 ### Check Docker Daemon Ownership
@@ -251,6 +370,13 @@ docker volume inspect data
 ---
 
 ## 5. Docker Compose Commands
+
+### Build project with different .env
+
+```bash
+docker-compose --env-file .env up -d
+docker-compose --env-file .env.vpn up -d --force-recreate
+```
 
 ### Build Containers Without Using the Cache
 

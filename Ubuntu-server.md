@@ -52,6 +52,52 @@ connect to remote server:
 
 ## 1. Basic File and Folder Actions
 
+If your Ubuntu Server only shows 64 GB available on a 128 GB SSD, here are the **most likely reasons** and how to check/fix them:
+
+---
+
+### ✅ 1. **Only part of the SSD was partitioned during installation**
+
+The Ubuntu installer may have created a partition using just 64 GB, leaving the rest unallocated.
+
+#### 🔍 Check:
+
+Run this command to inspect disk usage and partitions:
+
+```bash
+lsblk
+```
+
+You should see something like:
+
+```
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINT
+sda      8:0    0 119.2G  0 disk
+├─sda1   8:1    0    64G  0 part /
+└─sda2   8:2    0   ...   0 part [swap or other...]
+```
+
+If only part of `sda` is used, the rest is unpartitioned.
+
+---
+
+### ✅ 3. **If you're using LVM**, space might be in **Volume Group but not Logical Volume**
+
+Check with:
+
+```bash
+sudo vgdisplay
+sudo lvdisplay
+```
+
+If there's free space in the Volume Group:
+
+```bash
+sudo lvextend -l +100%FREE /dev/ubuntu-vg/root
+sudo resize2fs /dev/ubuntu-vg/root
+```
+---
+
 <a href="#top">⬅️ Back to top</a>
 
 - `ls` - List directory contents.
@@ -108,6 +154,51 @@ connect to remote server:
 ## 4. Network Diagnostics and Adjustments
 
 <a href="#top">⬅️ Back to top</a>
+
+### Setting static ip
+
+Check network interfaces:
+
+```bash
+ip addr show
+```
+
+Bring up the interface
+```bash
+sudo ip link set eno1 up
+```
+
+Setup static ip
+
+```bash
+sudo nano /etc/netplan/50-cloud-init.yaml
+```
+
+```yaml
+network:
+    version: 2
+    ethernets:
+        eno1:
+            dhcp4: no
+            addresses:
+              - 192.168.0.101/24
+            gateway4: 192.168.0.1
+            nameservers:
+                addresses:
+                  - 1.1.1.1
+                  - 8.8.8.8
+        eno2:
+            dhcp4: true
+```
+
+```bash
+sudo netplan apply
+sudo systemctl restart systemd-networkd
+networkctl status eno1
+```
+
+- `networkctl status eno2`
+- `ip a show eno1`
 
 - `ifconfig` - Display network interfaces.
 - `ip addr` - Show IP addresses.
