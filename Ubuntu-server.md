@@ -157,6 +157,8 @@ sudo resize2fs /dev/ubuntu-vg/root
 
 ### Setting static ip
 
+Ethernet ports setup for one port static ip and second port - use dhcp
+
 Check network interfaces:
 
 ```bash
@@ -174,15 +176,14 @@ Setup static ip
 sudo nano /etc/netplan/50-cloud-init.yaml
 ```
 
-```yaml
+```yaml                                                                         
 network:
     version: 2
     ethernets:
         eno1:
             dhcp4: no
             addresses:
-              - 192.168.0.101/24
-            gateway4: 192.168.0.1
+              - 192.168.29.100/22
             nameservers:
                 addresses:
                   - 1.1.1.1
