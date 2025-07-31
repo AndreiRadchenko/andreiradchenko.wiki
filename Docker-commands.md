@@ -384,6 +384,13 @@ docker-compose --env-file .env.vpn up -d --force-recreate
 docker-compose build --no-cache
 ```
 
+### See container log
+
+```bash
+docker-compose logs nestjs
+docker logs nestjs
+```
+
 ### Build and Start Containers
 
 ```bash
@@ -427,6 +434,88 @@ docker-compose ps
 ```bash
 docker-compose images
 ```
+No, **you do not need to run `docker-compose down`** before rebuilding `nestjs` and `nextjs`.
+
+In fact, **you *should not*** call `down` if you want to keep your `Postgres` and `MinIO` data intact and avoid stopping them.
+
+Here’s exactly what to do:
+
+---
+
+**I have docker-compose file for build 4 containers: nestjs nextjs Postgres and minio. I’ve changed code for my nestjs and nextjs projects. How to rebuild all project but keep minio and Postgres untouched?**
+
+### ✅ If your project is already running with `docker-compose up -d`:
+
+Just run:
+
+```bash
+docker-compose build nestjs nextjs
+docker-compose up -d --no-deps nestjs nextjs
+```
+
+This will:
+
+1. Rebuild the `nestjs` and `nextjs` containers from updated source code.
+2. Restart only those two containers.
+3. Leave `Postgres` and `MinIO` **running and untouched**.
+
+---
+
+### 🚫 Why not `docker-compose down`?
+
+Because `docker-compose down`:
+
+* **Stops all containers**.
+* **Removes** containers, **networks**, and **non-volume data**.
+* Can disrupt services like Postgres and MinIO if they're not using volumes or persistent data configuration.
+
+Yes, you **can absolutely use** the `--env-file` flag together with:
+
+```bash
+docker-compose build nestjs nextjs
+docker-compose up -d --no-deps nestjs nextjs
+```
+
+
+---
+
+### ✅ But if you're using CLI-based `.env` injection:
+
+You can also do this:
+
+```bash
+docker-compose --env-file ./my-env-file.env build nestjs nextjs
+docker-compose --env-file ./my-env-file.env up -d --no-deps nestjs nextjs
+```
+
+> This overrides or supplements what’s in `env_file:` blocks.
+
+---
+
+### ⚠️ Important notes:
+
+1. `--env-file` applies only to the Compose CLI, **not to the containers** directly.
+2. If your Dockerfile or app expects env vars at build time, make sure you **pass them in `build.args:`** or use `.env` files properly.
+3. You can only use one `--env-file` per command. If you need multiple files, merge them first.
+
+---
+
+### 🧪 Example command
+
+```bash
+docker-compose --env-file .env.dev build nestjs nextjs
+docker-compose --env-file .env.dev up -d --no-deps nestjs nextjs
+```
+
+This ensures that both build and run phases use the same environment.
+
+Let me know if you want help configuring `env_file:` vs `environment:` vs `build.args` for your stack — they behave slightly differently but can work together.
+
+
+---
+
+Let me know if you also want to **watch files and auto-reload** in `nestjs`/`nextjs` using `nodemon` or `next dev`, or handle live rebuilds without even rebuilding containers manually.
+
 
 [Back to Top](#docker-and-docker-compose-commands-with-examples)
 
